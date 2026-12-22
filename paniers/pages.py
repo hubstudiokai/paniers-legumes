@@ -118,3 +118,18 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
 def not_found(_: Exception) -> tuple[str, int]:
     """Show the page of what does not exist."""
     return render_template("not_found.html"), 404
+
+
+@pages.get("/benevoles")
+def volunteers() -> str:
+    """Show the list of volunteers and how many distributions they signed up for."""
+    with database() as session:
+        signups = session.scalars(select(Signup)).all()
+        counts: dict[tuple[str, str, str], int] = {}
+        for s in signups:
+            key = (s.first_name, s.last_name, s.email)
+            counts[key] = counts.get(key, 0) + 1
+
+        volunteers_list = [{"name": f"{k[0]} {k[1]}", "count": v} for k, v in counts.items()]
+        volunteers_list.sort(key=lambda x: x["name"].lower())
+        return render_template("volunteers.html", volunteers=volunteers_list)

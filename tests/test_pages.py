@@ -4,7 +4,12 @@ import re
 
 from flask.testing import FlaskClient
 
-NOEMIE = {"first_name": "Noémie", "last_name": "Roussel", "email": "Noemie.Roussel@example.org"}
+NOEMIE = {
+    "first_name": "Noémie",
+    "last_name": "Roussel",
+    "email": "Noemie.Roussel@example.org",
+    "arrival_time": "18h",
+}
 
 
 def first_distribution(client: FlaskClient) -> str:
@@ -44,7 +49,7 @@ def test_a_volunteer_signs_up(client: FlaskClient) -> None:
     assert answer.status_code == 303
     shown = client.get(answer.location).text
     assert "votre inscription est notée" in shown
-    assert "Noémie R." in shown
+    assert "Noémie R. (18h)" in shown
 
 
 def test_nobody_signs_up_twice(client: FlaskClient) -> None:

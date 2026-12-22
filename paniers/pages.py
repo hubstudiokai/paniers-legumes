@@ -69,7 +69,8 @@ def distribution(distribution_id: int) -> str:
 def sign_up(distribution_id: int) -> Response | tuple[str, int]:
     """Sign a volunteer up, or show the form again with what to fix."""
     typed = {
-        name: request.form.get(name, "").strip() for name in ("first_name", "last_name", "email")
+        name: request.form.get(name, "").strip()
+        for name in ("first_name", "last_name", "email", "arrival_time")
     }
     errors = _errors(typed)
     with database() as session:
@@ -81,6 +82,7 @@ def sign_up(distribution_id: int) -> Response | tuple[str, int]:
                     first_name=typed["first_name"],
                     last_name=typed["last_name"],
                     email=typed["email"].lower(),
+                    arrival_time=typed["arrival_time"],
                 )
             )
             try:
@@ -105,6 +107,8 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
         errors["last_name"] = "Écrivez votre nom, en 60 caractères au plus."
     if len(typed["email"]) > EMAIL_CHARACTERS or not EMAIL.fullmatch(typed["email"]):
         errors["email"] = "Écrivez une adresse e-mail complète, comme nom@exemple.fr."
+    if not 0 < len(typed["arrival_time"]) <= NAME_CHARACTERS:
+        errors["arrival_time"] = "Écrivez votre heure d’arrivée."
     return errors
 
 

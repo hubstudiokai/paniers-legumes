@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Nos bénévoles{% endblock %}
+{% block content %}
+<p>Merci à toutes nos personnes bénévoles pour leur aide précieuse&nbsp;!</p>
+<table>
+  <caption>Nombre de distributions par bénévole</caption>
+  <thead>
+    <tr>
+      <th scope="col">Bénévole</th>
+      <th scope="col">Distributions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for volunteer in volunteers %}
+    <tr>
+      <th scope="row">{{ volunteer.name }}</th>
+      <td>{{ volunteer.count }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="2">Aucun bénévole inscrit pour le moment.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

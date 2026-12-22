@@ -1,0 +1,104 @@
+"""The site's pages."""
+
+import re
+
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
+from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from werkzeug.wrappers import Response
+
+from paniers.models import Distribution, Signup
+
+pages = Blueprint("pages", __name__)
+
+EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+NAME_CHARACTERS = 60
+EMAIL_CHARACTERS = 254
+
+
+def database() -> Session:
+    """Return a new session on the site's database."""
+    return Session(current_app.extensions["database"])
+
+
+@pages.get("/health")
+def health() -> dict[str, str]:
+    """Say that the site and its database answer."""
+    with database() as session:
+        session.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+@pages.get("/")
+def home() -> str:
+    """Show every distribution, in the order of their days."""
+    with database() as session:
+        found = session.scalars(select(Distribution).order_by(Distribution.day)).all()
+        return render_template("home.html", distributions=found)
+
+
+@pages.get("/association")
+def association() -> str:
+    """Say who the association is."""
+    return render_template("association.html")
+
+
+@pages.get("/distributions/<int:distribution_id>")
+def distribution(distribution_id: int) -> str:
+    """Show a distribution, its volunteers and the form to sign up."""
+    with database() as session:
+        found = session.get(Distribution, distribution_id) or abort(404)
+        done = request.args.get("inscription") == "ok"
+        return render_template(
+            "distribution.html", distribution=found, done=done, typed={}, errors={}
+        )
+
+
+@pages.post("/distributions/<int:distribution_id>/inscriptions")
+def sign_up(distribution_id: int) -> Response | tuple[str, int]:
+    """Sign a volunteer up, or show the form again with what to fix."""
+    typed = {
+        name: request.form.get(name, "").strip() for name in ("first_name", "last_name", "email")
+    }
+    errors = _errors(typed)
+    with database() as session:
+        found = session.get(Distribution, distribution_id) or abort(404)
+        if not errors:
+            session.add(
+                Signup(
+                    distribution_id=found.id,
+                    first_name=typed["first_name"],
+                    last_name=typed["last_name"],
+                    email=typed["email"].lower(),
+                )
+            )
+            try:
+                session.commit()
+            except IntegrityError:
+                session.rollback()
+                errors["email"] = "Cette adresse est déjà inscrite à cette distribution."
+            else:
+                page = url_for("pages.distribution", distribution_id=found.id, inscription="ok")
+                return redirect(page, code=303)
+        return render_template(
+            "distribution.html", distribution=found, done=False, typed=typed, errors=errors
+        ), 422
+
+
+def _errors(typed: dict[str, str]) -> dict[str, str]:
+    """Return what to fix in the form, by field."""
+    errors = {}
+    if not 0 < len(typed["first_name"]) <= NAME_CHARACTERS:
+        errors["first_name"] = "Écrivez votre prénom, en 60 caractères au plus."
+    if not 0 < len(typed["last_name"]) <= NAME_CHARACTERS:
+        errors["last_name"] = "Écrivez votre nom, en 60 caractères au plus."
+    if len(typed["email"]) > EMAIL_CHARACTERS or not EMAIL.fullmatch(typed["email"]):
+        errors["email"] = "Écrivez une adresse e-mail complète, comme nom@exemple.fr."
+    return errors
+
+
+@pages.app_errorhandler(404)
+def not_found(_: Exception) -> tuple[str, int]:
+    """Show the page of what does not exist."""
+    return render_template("not_found.html"), 404

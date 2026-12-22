@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Les distributions{% endblock %}
+{% block content %}
+<p>Chaque jeudi, de 17&nbsp;h&nbsp;30 à 19&nbsp;h, des bénévoles remettent les paniers de légumes.</p>
+<ul class="cards">
+  {% for distribution in distributions %}
+  <li>
+    <h2>
+      <a href="{{ url_for('pages.distribution', distribution_id=distribution.id) }}"><time datetime="{{ distribution.day.isoformat() }}">{{ distribution.day | day_in_words }}</time></a>
+    </h2>
+    <p>{{ distribution.place }}</p>
+  </li>
+  {% else %}
+  <li>Aucune distribution n’est prévue.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

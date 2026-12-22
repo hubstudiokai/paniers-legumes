@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} – Les Paniers du Canal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header>
+      <p class="brand">Les Paniers du Canal</p>
+      <nav aria-label="Menu principal">
+        <a href="{{ url_for('pages.home') }}"{% if request.endpoint == 'pages.home' %} aria-current="page"{% endif %}>Distributions</a>
+        <a href="{{ url_for('pages.association') }}"{% if request.endpoint == 'pages.association' %} aria-current="page"{% endif %}>L’association</a>
+      </nav>
+    </header>
+    <main>
+      <h1>{{ self.title() }}</h1>
+      {% block content %}{% endblock %}
+    </main>
+    <footer>
+      <p>Association fictive. Toutes les personnes et toutes les dates sont inventées.</p>
+    </footer>
+  </body>
+</html>

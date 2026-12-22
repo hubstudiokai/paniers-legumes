@@ -1,0 +1,4 @@
+# What a developer and the CI need, the site's own packages included.
+-r requirements.in
+pytest==9.2.0
+ruff==0.17.8

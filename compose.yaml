@@ -1,0 +1,11 @@
+# The database for a developer's machine. It holds invented people alone and listens on this
+# machine alone, so it asks for no password.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"

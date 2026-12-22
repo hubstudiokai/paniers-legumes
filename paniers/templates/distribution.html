@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% macro field(name, label, type, autocomplete) %}
+{% if errors[name] %}
+<p id="{{ name }}-error" class="error" role="alert">{{ errors[name] }}</p>
+{% endif %}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" value="{{ typed[name] }}"
+  {%- if errors[name] %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+{% endmacro %}
+{% block title %}Distribution du {{ distribution.day | day_in_words }}{% endblock %}
+{% block content %}
+<p>{{ distribution.place }}, de 17&nbsp;h&nbsp;30 à 19&nbsp;h. Équipe prévue&nbsp;: {{ distribution.needed }}.</p>
+<h2>Les bénévoles inscrits</h2>
+{% if distribution.signups %}
+<ul>
+  {% for signup in distribution.signups %}
+  <li>{{ signup | public_name }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Personne pour l’instant.</p>
+{% endif %}
+<h2>Venir aider</h2>
+{% if done %}
+<p role="status">Merci, votre inscription est notée.</p>
+{% endif %}
+<form method="post" action="{{ url_for('pages.sign_up', distribution_id=distribution.id) }}">
+  {{ field("first_name", "Prénom", "text", "given-name") }}
+  {{ field("last_name", "Nom", "text", "family-name") }}
+  {{ field("email", "Adresse e-mail", "email", "email") }}
+  <p>Cette page montre votre prénom et l’initiale de votre nom, jamais votre adresse.</p>
+  <button type="submit">S’inscrire</button>
+</form>
+<p><a href="{{ url_for('pages.home') }}">Voir toutes les distributions</a></p>
+{% endblock %}

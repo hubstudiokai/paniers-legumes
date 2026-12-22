@@ -1,0 +1,6 @@
+# What the site runs on. `requirements.txt` pins it with everything it needs.
+alembic==1.20.1
+flask==3.1.3
+gunicorn==27.0.1
+psycopg[binary]==3.3.10
+sqlalchemy==2.1.10

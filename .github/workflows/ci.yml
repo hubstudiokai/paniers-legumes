@@ -1,0 +1,77 @@
+# The checks of each pull request and of the default branch. No job reads a secret.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgresql://app@127.0.0.1:5432/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      # A step and not `services:`, whose log would follow a failed test's message in the job's log.
+      - name: Start PostgreSQL
+        run: |
+          docker run --detach --name db --publish 127.0.0.1:5432:5432 \
+            --env POSTGRES_USER=app --env POSTGRES_DB=app --env POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+          timeout 60 sh -c 'until docker exec db pg_isready -q -h 127.0.0.1 -U app; do sleep 1; done'
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install --quiet --require-hashes -r requirements-dev.txt
+      - run: .venv/bin/ruff check .
+      - run: .venv/bin/ruff format --check .
+      - run: .venv/bin/alembic upgrade head
+      - run: .venv/bin/alembic check
+      - run: .venv/bin/python -m paniers.seed
+      - run: .venv/bin/pytest
+
+  # The project's rules (CONTRIBUTING.md), checked on the running site by tests kept in another
+  # repository, at a fixed commit. The whole history says which requests are already merged.
+  acceptation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACCEPTANCE_REPOSITORY: paniers-legumes-acceptation
+      ACCEPTANCE_COMMIT: "4c77a17b9acb5c7b8314dee35dc10f56381c694e"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install --quiet --require-hashes -r requirements.txt
+      - name: Get the acceptance tests
+        run: |
+          tests="$RUNNER_TEMP/acceptation"
+          git init -q -b main "$tests"
+          git -C "$tests" fetch -q --depth 1 \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/$ACCEPTANCE_REPOSITORY.git" \
+            "$ACCEPTANCE_COMMIT"
+          git -C "$tests" checkout -q --detach FETCH_HEAD
+          npm --prefix "$tests" ci --ignore-scripts
+      - name: Check the running site
+        run: node "$RUNNER_TEMP/acceptation/run.mjs" --project "$GITHUB_WORKSPACE"

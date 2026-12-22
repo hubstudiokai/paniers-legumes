@@ -1,0 +1,32 @@
+"""How the site writes values in French."""
+
+from datetime import date
+
+from paniers.models import Signup
+
+DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+MONTHS = (
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+)
+
+
+def day_in_words(day: date) -> str:
+    """Return a day such as « vendredi 1er janvier 2027 »."""
+    number = "1er" if day.day == 1 else str(day.day)
+    return f"{DAYS[day.weekday()]} {number} {MONTHS[day.month - 1]} {day.year}"
+
+
+def public_name(person: Signup) -> str:
+    """Return the name a public page may show: the first name and an initial, « Élodie V. »."""
+    return f"{person.first_name} {person.last_name[0].upper()}."

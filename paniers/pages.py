@@ -1,6 +1,7 @@
 """The site's pages."""
 
 import re
+import unicodedata
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from sqlalchemy import select, text
@@ -118,3 +119,35 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
 def not_found(_: Exception) -> tuple[str, int]:
     """Show the page of what does not exist."""
     return render_template("not_found.html"), 404
+
+
+def _normalize(s: str) -> str:
+    return unicodedata.normalize("NFKD", s.casefold()).encode("ascii", "ignore").decode("ascii")
+
+
+@pages.get("/benevoles")
+def volunteers() -> str:
+    """Show the list of volunteers and how many distributions they signed up for."""
+    with database() as session:
+        signups = session.scalars(select(Signup)).all()
+        counts: dict[str, dict] = {}
+        for s in signups:
+            if s.email not in counts:
+                counts[s.email] = {
+                    "first_name": s.first_name,
+                    "last_name": s.last_name,
+                    "count": 0,
+                }
+            counts[s.email]["count"] += 1
+
+        volunteers_list = []
+        for _, data in counts.items():
+            volunteers_list.append(
+                {
+                    "name": f"{data['first_name']} {data['last_name'][0].upper()}.",
+                    "count": data["count"],
+                    "first_name_raw": data["first_name"],
+                }
+            )
+        volunteers_list.sort(key=lambda x: _normalize(x["first_name_raw"]))
+        return render_template("volunteers.html", volunteers=volunteers_list)

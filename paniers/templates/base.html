@@ -11,6 +11,7 @@
       <p class="brand">Les Paniers du Canal</p>
       <nav aria-label="Menu principal">
         <a href="{{ url_for('pages.home') }}"{% if request.endpoint == 'pages.home' %} aria-current="page"{% endif %}>Distributions</a>
+        <a href="{{ url_for('pages.volunteers') }}"{% if request.endpoint == 'pages.volunteers' %} aria-current="page"{% endif %}>Bénévoles</a>
         <a href="{{ url_for('pages.association') }}"{% if request.endpoint == 'pages.association' %} aria-current="page"{% endif %}>L’association</a>
       </nav>
     </header>

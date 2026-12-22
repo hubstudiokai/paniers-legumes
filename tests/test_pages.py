@@ -92,3 +92,15 @@ def test_what_a_visitor_types_is_escaped(client: FlaskClient) -> None:
     )
     assert "&lt;b&gt;N&lt;/b&gt;" in answer.text
     assert "<b>" not in answer.text
+
+
+def test_the_volunteers_page_lists_all_volunteers(client: FlaskClient) -> None:
+    page = first_distribution(client)
+    client.post(f"{page}/inscriptions", data=NOEMIE)
+
+    answer = client.get("/benevoles")
+    assert answer.status_code == 200
+    text = answer.text
+    assert "Noémie R." in text
+    assert "Noémie Roussel" not in text
+    assert "<td>1</td>" in text

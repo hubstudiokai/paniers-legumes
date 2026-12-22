@@ -1,0 +1,24 @@
+version: 1
+environment: .devcontainer/devcontainer.json
+services:
+- kind: postgres
+  name: db
+  url: DATABASE_URL
+  version: '18'
+components:
+- build: .venv/bin/pip install --require-hashes -r requirements-dev.txt
+  migrate: .venv/bin/alembic upgrade head
+  name: site
+  path: .
+  preview:
+    type: web
+    healthPath: /health
+    port: 8000
+    reload: self
+    seed: .venv/bin/python -m paniers.seed
+  services:
+  - db
+  setup: python -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --require-hashes
+    -r requirements-dev.txt
+  start: .venv/bin/gunicorn --reload
+  test: .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/alembic check && .venv/bin/pytest

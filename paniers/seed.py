@@ -9,12 +9,12 @@ from paniers.database import connect
 from paniers.models import Distribution, Signup
 
 PEOPLE = {
-    "amina": ("Amina", "Diallo", "amina.diallo@example.org"),
-    "bruno": ("Bruno", "Lefort", "bruno.lefort@example.org"),
-    "celine": ("Céline", "Marchetti", "celine.marchetti@example.org"),
-    "elodie": ("Élodie", "Vasseur", "elodie.vasseur@example.org"),
-    "farid": ("Farid", "Naceri", "farid.naceri@example.org"),
-    "zoe": ("Zoé", "Kerbrat", "zoe.kerbrat@example.org"),
+    "amina": ("Amina", "Diallo", "amina.diallo@example.org", "17h30"),
+    "bruno": ("Bruno", "Lefort", "bruno.lefort@example.org", "18h00"),
+    "celine": ("Céline", "Marchetti", "celine.marchetti@example.org", "17h45"),
+    "elodie": ("Élodie", "Vasseur", "elodie.vasseur@example.org", "17h30"),
+    "farid": ("Farid", "Naceri", "farid.naceri@example.org", "18h15"),
+    "zoe": ("Zoé", "Kerbrat", "zoe.kerbrat@example.org", "17h30"),
 }
 DISTRIBUTIONS = (
     (date(2027, 1, 7), "Halle du Canal", 4, ("amina", "bruno", "elodie")),
@@ -33,8 +33,8 @@ def seed() -> None:
             return
         for day, place, needed, names in DISTRIBUTIONS:
             signups = [
-                Signup(first_name=first, last_name=last, email=email)
-                for first, last, email in (PEOPLE[name] for name in names)
+                Signup(first_name=first, last_name=last, email=email, arrival_time=arrival)
+                for first, last, email, arrival in (PEOPLE[name] for name in names)
             ]
             session.add(Distribution(day=day, place=place, needed=needed, signups=signups))
     print(f"{len(DISTRIBUTIONS)} distributions added.")

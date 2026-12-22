@@ -40,3 +40,4 @@ class Signup(Base):
     first_name: Mapped[str] = mapped_column(Text)
     last_name: Mapped[str] = mapped_column(Text)
     email: Mapped[str] = mapped_column(Text)
+    arrival_time: Mapped[str] = mapped_column(Text)

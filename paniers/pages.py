@@ -1,6 +1,7 @@
 """The site's pages."""
 
 import re
+import unicodedata
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from sqlalchemy import select, text
@@ -120,6 +121,10 @@ def not_found(_: Exception) -> tuple[str, int]:
     return render_template("not_found.html"), 404
 
 
+def _normalize(s: str) -> str:
+    return unicodedata.normalize("NFKD", s.casefold()).encode("ascii", "ignore").decode("ascii")
+
+
 @pages.get("/benevoles")
 def volunteers() -> str:
     """Show the list of volunteers and how many distributions they signed up for."""
@@ -144,5 +149,5 @@ def volunteers() -> str:
                     "first_name_raw": data["first_name"],
                 }
             )
-        volunteers_list.sort(key=lambda x: x["first_name_raw"].lower())
+        volunteers_list.sort(key=lambda x: _normalize(x["first_name_raw"]))
         return render_template("volunteers.html", volunteers=volunteers_list)

@@ -19,8 +19,10 @@ def test_the_health_page_answers(client: FlaskClient) -> None:
 
 
 def test_the_home_page_lists_the_distributions_by_day(client: FlaskClient) -> None:
-    days = re.findall(r'<time datetime="([^"]+)">', client.get("/").text)
+    text = client.get("/").text
+    days = re.findall(r'<time datetime="([^"]+)">', text)
     assert days == ["2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28", "2027-02-04"]
+    assert "Il manque encore" in text
 
 
 def test_a_distribution_shows_its_volunteers_without_their_last_name(client: FlaskClient) -> None:

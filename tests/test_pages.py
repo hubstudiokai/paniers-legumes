@@ -101,5 +101,6 @@ def test_the_volunteers_page_lists_all_volunteers(client: FlaskClient) -> None:
     answer = client.get("/benevoles")
     assert answer.status_code == 200
     text = answer.text
-    assert "Noémie Roussel" in text
+    assert "Noémie R." in text
+    assert "Noémie Roussel" not in text
     assert "<td>1</td>" in text

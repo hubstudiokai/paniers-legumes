@@ -125,11 +125,24 @@ def volunteers() -> str:
     """Show the list of volunteers and how many distributions they signed up for."""
     with database() as session:
         signups = session.scalars(select(Signup)).all()
-        counts: dict[tuple[str, str, str], int] = {}
+        counts: dict[str, dict] = {}
         for s in signups:
-            key = (s.first_name, s.last_name, s.email)
-            counts[key] = counts.get(key, 0) + 1
+            if s.email not in counts:
+                counts[s.email] = {
+                    "first_name": s.first_name,
+                    "last_name": s.last_name,
+                    "count": 0,
+                }
+            counts[s.email]["count"] += 1
 
-        volunteers_list = [{"name": f"{k[0]} {k[1]}", "count": v} for k, v in counts.items()]
-        volunteers_list.sort(key=lambda x: x["name"].lower())
+        volunteers_list = []
+        for _, data in counts.items():
+            volunteers_list.append(
+                {
+                    "name": f"{data['first_name']} {data['last_name'][0].upper()}.",
+                    "count": data["count"],
+                    "first_name_raw": data["first_name"],
+                }
+            )
+        volunteers_list.sort(key=lambda x: x["first_name_raw"].lower())
         return render_template("volunteers.html", volunteers=volunteers_list)

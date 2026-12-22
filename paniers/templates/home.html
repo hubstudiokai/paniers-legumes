@@ -10,7 +10,7 @@
     </h2>
     <p>{{ distribution.place }}</p>
     {% if distribution.missing > 0 %}
-    <p>Il manque encore {{ distribution.missing }} bénévole{% if distribution.missing > 1 %}s{% endif %}.</p>
+    <p>Il manque {{ distribution.missing }} bénévole{% if distribution.missing > 1 %}s{% endif %}.</p>
     {% else %}
     <p>L'équipe est complète.</p>
     {% endif %}

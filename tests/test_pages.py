@@ -8,7 +8,7 @@ NOEMIE = {
     "first_name": "Noémie",
     "last_name": "Roussel",
     "email": "Noemie.Roussel@example.org",
-    "arrival_time": "18h",
+    "arrival_time": "18:00",
 }
 
 
@@ -43,15 +43,30 @@ def test_an_unknown_distribution_is_not_found(client: FlaskClient) -> None:
     assert "Page introuvable" in answer.text
 
 
-def test_a_volunteer_signs_up_without_arrival_time(client: FlaskClient) -> None:
+def test_a_volunteer_signs_up(client: FlaskClient) -> None:
     page = first_distribution(client)
-    data = {k: v for k, v in NOEMIE.items() if k != "arrival_time"}
-    answer = client.post(f"{page}/inscriptions", data=data)
+    answer = client.post(f"{page}/inscriptions", data=NOEMIE)
     assert answer.status_code == 303
     shown = client.get(answer.location).text
     assert "votre inscription est notée" in shown
-    assert "Noémie R." in shown
-    assert "(18h)" not in shown
+    assert "Noémie R. (18\u00a0h)" in shown
+
+
+def test_a_volunteer_signs_up_with_minutes(client: FlaskClient) -> None:
+    page = first_distribution(client)
+    data = NOEMIE | {"arrival_time": "17:45"}
+    answer = client.post(f"{page}/inscriptions", data=data)
+    assert answer.status_code == 303
+    shown = client.get(answer.location).text
+    assert "Noémie R. (17\u00a0h\u00a045)" in shown
+
+
+def test_a_wrong_arrival_time_is_refused(client: FlaskClient) -> None:
+    page = first_distribution(client)
+    data = NOEMIE | {"arrival_time": "25:70"}
+    answer = client.post(f"{page}/inscriptions", data=data)
+    assert answer.status_code == 422
+    assert "heure valide" in answer.text
 
 
 def test_nobody_signs_up_twice(client: FlaskClient) -> None:

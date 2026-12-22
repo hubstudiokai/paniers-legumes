@@ -12,6 +12,7 @@ from paniers.models import Distribution, Signup
 
 pages = Blueprint("pages", __name__)
 
+TIME = re.compile(r"([01]?[0-9]|2[0-3]):[0-5][0-9]")
 EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 NAME_CHARACTERS = 60
 EMAIL_CHARACTERS = 254
@@ -108,6 +109,8 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
         errors["last_name"] = "Écrivez votre nom, en 60 caractères au plus."
     if len(typed["email"]) > EMAIL_CHARACTERS or not EMAIL.fullmatch(typed["email"]):
         errors["email"] = "Écrivez une adresse e-mail complète, comme nom@exemple.fr."
+    if typed["arrival_time"] and not TIME.fullmatch(typed["arrival_time"]):
+        errors["arrival_time"] = "Écrivez une heure valide, comme 17:30."
     return errors
 
 

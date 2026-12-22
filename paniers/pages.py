@@ -12,6 +12,7 @@ from paniers.models import Distribution, Signup
 
 pages = Blueprint("pages", __name__)
 
+TIME = re.compile(r"([01]?[0-9]|2[0-3]):[0-5][0-9]")
 EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 NAME_CHARACTERS = 60
 EMAIL_CHARACTERS = 254
@@ -69,18 +70,21 @@ def distribution(distribution_id: int) -> str:
 def sign_up(distribution_id: int) -> Response | tuple[str, int]:
     """Sign a volunteer up, or show the form again with what to fix."""
     typed = {
-        name: request.form.get(name, "").strip() for name in ("first_name", "last_name", "email")
+        name: request.form.get(name, "").strip()
+        for name in ("first_name", "last_name", "email", "arrival_time")
     }
     errors = _errors(typed)
     with database() as session:
         found = session.get(Distribution, distribution_id) or abort(404)
         if not errors:
+            arrival_time = typed.get("arrival_time") or ""
             session.add(
                 Signup(
                     distribution_id=found.id,
                     first_name=typed["first_name"],
                     last_name=typed["last_name"],
                     email=typed["email"].lower(),
+                    arrival_time=arrival_time,
                 )
             )
             try:
@@ -105,6 +109,8 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
         errors["last_name"] = "Écrivez votre nom, en 60 caractères au plus."
     if len(typed["email"]) > EMAIL_CHARACTERS or not EMAIL.fullmatch(typed["email"]):
         errors["email"] = "Écrivez une adresse e-mail complète, comme nom@exemple.fr."
+    if typed["arrival_time"] and not TIME.fullmatch(typed["arrival_time"]):
+        errors["arrival_time"] = "Écrivez une heure valide, comme 17:30."
     return errors
 
 

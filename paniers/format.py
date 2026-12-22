@@ -27,6 +27,21 @@ def day_in_words(day: date) -> str:
     return f"{DAYS[day.weekday()]} {number} {MONTHS[day.month - 1]} {day.year}"
 
 
+def format_time(time_str: str) -> str:
+    """Format time string HH:MM as « 17\u00a0h\u00a030 »."""
+    try:
+        hours, minutes = time_str.split(":")
+        hours_str = str(int(hours))
+        if minutes == "00":
+            return f"{hours_str}\u00a0h"
+        return f"{hours_str}\u00a0h\u00a0{minutes}"
+    except (ValueError, AttributeError):
+        return time_str
+
+
 def public_name(person: Signup) -> str:
     """Return the name a public page may show: the first name and an initial, « Élodie V. »."""
-    return f"{person.first_name} {person.last_name[0].upper()}."
+    base = f"{person.first_name} {person.last_name[0].upper()}."
+    if person.arrival_time:
+        return f"{base} ({format_time(person.arrival_time)})"
+    return base

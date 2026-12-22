@@ -14,7 +14,7 @@
 {% if distribution.signups %}
 <ul>
   {% for signup in distribution.signups %}
-  <li>{{ signup | public_name }} ({{ signup.arrival_time }})</li>
+  <li>{{ signup | public_name }}</li>
   {% endfor %}
 </ul>
 {% else %}
@@ -28,7 +28,7 @@
   {{ field("first_name", "Prénom", "text", "given-name") }}
   {{ field("last_name", "Nom", "text", "family-name") }}
   {{ field("email", "Adresse e-mail", "email", "email") }}
-  {{ field("arrival_time", "Heure d’arrivée", "text", "off") }}
+  {{ field("arrival_time", "Heure d’arrivée (facultatif)", "time", "off") }}
   <p>Cette page montre votre prénom, l’initiale de votre nom et votre heure d’arrivée, jamais votre adresse.</p>
   <button type="submit">S’inscrire</button>
 </form>

@@ -29,4 +29,7 @@ def day_in_words(day: date) -> str:
 
 def public_name(person: Signup) -> str:
     """Return the name a public page may show: the first name and an initial, « Élodie V. »."""
-    return f"{person.first_name} {person.last_name[0].upper()}."
+    base = f"{person.first_name} {person.last_name[0].upper()}."
+    if person.arrival_time:
+        return f"{base} ({person.arrival_time})"
+    return base

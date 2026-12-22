@@ -43,13 +43,15 @@ def test_an_unknown_distribution_is_not_found(client: FlaskClient) -> None:
     assert "Page introuvable" in answer.text
 
 
-def test_a_volunteer_signs_up(client: FlaskClient) -> None:
+def test_a_volunteer_signs_up_without_arrival_time(client: FlaskClient) -> None:
     page = first_distribution(client)
-    answer = client.post(f"{page}/inscriptions", data=NOEMIE)
+    data = {k: v for k, v in NOEMIE.items() if k != "arrival_time"}
+    answer = client.post(f"{page}/inscriptions", data=data)
     assert answer.status_code == 303
     shown = client.get(answer.location).text
     assert "votre inscription est notée" in shown
-    assert "Noémie R. (18h)" in shown
+    assert "Noémie R." in shown
+    assert "(18h)" not in shown
 
 
 def test_nobody_signs_up_twice(client: FlaskClient) -> None:

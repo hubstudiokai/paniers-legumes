@@ -12,7 +12,7 @@ depends_on = None
 def upgrade() -> None:
     op.add_column(
         "signups",
-        sa.Column("arrival_time", sa.Text(), nullable=False, server_default="17:30"),
+        sa.Column("arrival_time", sa.Text(), nullable=False, server_default=""),
     )
 
 

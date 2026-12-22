@@ -76,13 +76,14 @@ def sign_up(distribution_id: int) -> Response | tuple[str, int]:
     with database() as session:
         found = session.get(Distribution, distribution_id) or abort(404)
         if not errors:
+            arrival_time = typed.get("arrival_time") or ""
             session.add(
                 Signup(
                     distribution_id=found.id,
                     first_name=typed["first_name"],
                     last_name=typed["last_name"],
                     email=typed["email"].lower(),
-                    arrival_time=typed["arrival_time"],
+                    arrival_time=arrival_time,
                 )
             )
             try:
@@ -107,8 +108,6 @@ def _errors(typed: dict[str, str]) -> dict[str, str]:
         errors["last_name"] = "Écrivez votre nom, en 60 caractères au plus."
     if len(typed["email"]) > EMAIL_CHARACTERS or not EMAIL.fullmatch(typed["email"]):
         errors["email"] = "Écrivez une adresse e-mail complète, comme nom@exemple.fr."
-    if not 0 < len(typed["arrival_time"]) <= NAME_CHARACTERS:
-        errors["arrival_time"] = "Écrivez votre heure d’arrivée."
     return errors
 
 

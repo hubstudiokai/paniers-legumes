@@ -9,6 +9,11 @@
       <a href="{{ url_for('pages.distribution', distribution_id=distribution.id) }}"><time datetime="{{ distribution.day.isoformat() }}">{{ distribution.day | day_in_words }}</time></a>
     </h2>
     <p>{{ distribution.place }}</p>
+    {% if distribution.missing > 0 %}
+    <p>Il manque {{ distribution.missing }} bénévole{% if distribution.missing > 1 %}s{% endif %}.</p>
+    {% else %}
+    <p>L'équipe est complète.</p>
+    {% endif %}
   </li>
   {% else %}
   <li>Aucune distribution n’est prévue.</li>

@@ -35,7 +35,17 @@ def home() -> str:
     """Show every distribution, in the order of their days."""
     with database() as session:
         found = session.scalars(select(Distribution).order_by(Distribution.day)).all()
-        return render_template("home.html", distributions=found)
+        distributions = []
+        for d in found:
+            distributions.append(
+                {
+                    "id": d.id,
+                    "day": d.day,
+                    "place": d.place,
+                    "missing": max(0, d.needed - len(d.signups)),
+                }
+            )
+        return render_template("home.html", distributions=distributions)
 
 
 @pages.get("/association")

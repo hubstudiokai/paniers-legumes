@@ -49,7 +49,7 @@ jobs:
     timeout-minutes: 10
     env:
       ACCEPTANCE_REPOSITORY: paniers-legumes-acceptation
-      ACCEPTANCE_COMMIT: "4c77a17b9acb5c7b8314dee35dc10f56381c694e"
+      ACCEPTANCE_COMMIT: "6e074474b9a1c893fa4519633dbb112aa98b8a54"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
